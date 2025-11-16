@@ -88,7 +88,7 @@ export default function Dashboard({ data, onReset }: DashboardProps) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold text-slate-900">
-            Rapport Analytics
+            Rapport de l'analyse
           </h2>
           <p className="mt-2 text-slate-600">
             Période : <span className="font-semibold text-teal-600">{stats.monthYear}</span>
@@ -98,7 +98,7 @@ export default function Dashboard({ data, onReset }: DashboardProps) {
           <ExportButtons data={data} stats={stats} monthYear={stats.monthYear} />
           <button
             onClick={onReset}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             Importer un autre fichier
           </button>

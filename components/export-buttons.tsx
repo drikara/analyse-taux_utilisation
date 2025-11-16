@@ -18,7 +18,7 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
 
       // Feuille 1: Résumé des statistiques
       const summaryData = [
-        ['RÉSUMÉ ANALYTICS'],
+        ['RÉSUMÉ DE L\'ANALYSE'],
         [''],
         ['Période', monthYear],
         ['Nombre d\'utilisateurs', stats.uniqueUsers],
@@ -59,10 +59,25 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
 
   const handleExportPDF = async () => {
     try {
+      // Import dynamique de jsPDF
       const { jsPDF } = await import('jspdf');
-      const autoTable = require('jspdf-autotable');
+      
+      // Tentative d'import de jspdf-autotable avec fallback
+      let autoTable: any;
+      try {
+        autoTable = (await import('jspdf-autotable')).default;
+      } catch (error) {
+        console.warn('jspdf-autotable non disponible, utilisation de la version basique');
+        // Fallback : exporter un PDF basique sans tableau
+        await handleExportBasicPDF(jsPDF);
+        return;
+      }
 
       const pdf = new jsPDF();
+      
+      // Étendre l'objet pdf avec autoTable
+      (pdf as any).autoTable = autoTable;
+      
       let yPosition = 20;
 
       // En-tête
@@ -88,7 +103,7 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
         ['Taux d\'utilisation (%)', stats.utilizationRate.toString()],
       ];
 
-      pdf.autoTable({
+      (pdf as any).autoTable({
         startY: yPosition,
         head: [statsData[0]],
         body: statsData.slice(1),
@@ -97,7 +112,7 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
         bodyStyles: { textColor: 50 },
       });
 
-      yPosition = pdf.lastAutoTable.finalY + 10;
+      yPosition = (pdf as any).lastAutoTable.finalY + 10;
 
       // Pages populaires
       pdf.setFontSize(12);
@@ -113,7 +128,7 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
         ]),
       ];
 
-      pdf.autoTable({
+      (pdf as any).autoTable({
         startY: yPosition,
         head: [urlsData[0]],
         body: urlsData.slice(1),
@@ -128,12 +143,12 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
       });
 
       // Si c'est pas la dernière page et qu'on a beaucoup de données
-      if (pdf.lastAutoTable.finalY > 250) {
+      if ((pdf as any).lastAutoTable.finalY > 250) {
         pdf.addPage();
       }
 
       // Tableau détaillé des données
-      yPosition = pdf.lastAutoTable.finalY + 10;
+      yPosition = (pdf as any).lastAutoTable.finalY + 10;
       pdf.setFontSize(12);
       pdf.text('DONNÉES DÉTAILLÉES', 20, yPosition);
       yPosition += 7;
@@ -150,7 +165,7 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
         ]),
       ];
 
-      pdf.autoTable({
+      (pdf as any).autoTable({
         startY: yPosition,
         head: [tableData[0]],
         body: tableData.slice(1),
@@ -174,22 +189,54 @@ export default function ExportButtons({ data, stats, monthYear }: ExportButtonsP
     }
   };
 
+  // Fallback pour PDF basique sans autoTable
+  const handleExportBasicPDF = async (jsPDF: any) => {
+    const pdf = new jsPDF();
+    
+    pdf.setFontSize(16);
+    pdf.text('RAPPORT ANALYTICS', 20, 20);
+    pdf.setFontSize(11);
+    pdf.text(`Période: ${monthYear}`, 20, 35);
+    
+    pdf.setFontSize(12);
+    pdf.text('STATISTIQUES PRINCIPALES', 20, 50);
+    
+    let yPos = 60;
+    pdf.text(`Utilisateurs uniques: ${stats.uniqueUsers}`, 20, yPos); yPos += 7;
+    pdf.text(`Nombre de visites: ${stats.totalVisits}`, 20, yPos); yPos += 7;
+    pdf.text(`Durée moyenne: ${stats.avgDuration}s`, 20, yPos); yPos += 7;
+    pdf.text(`Taux d'utilisation: ${stats.utilizationRate}%`, 20, yPos); yPos += 15;
+    
+    pdf.text('PAGES POPULAIRES', 20, yPos); yPos += 10;
+    
+    stats.topUrls.forEach((url: any, index: number) => {
+      if (yPos > 270) {
+        pdf.addPage();
+        yPos = 20;
+      }
+      pdf.text(`${url.url.substring(0, 40)} - ${url.visits} visites`, 20, yPos);
+      yPos += 5;
+    });
+
+    pdf.save(`Analytics_${monthYear.replace(/\s+/g, '_')}.pdf`);
+  };
+
   return (
     <div className="flex gap-2 flex-wrap">
       <button
         onClick={handleExportExcel}
-        className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 font-medium text-white hover:bg-green-700 transition-colors"
+        className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 font-medium text-white hover:bg-green-700 transition-colors cursor-pointer"
       >
         <FileDown className="h-4 w-4" />
         Exporter Excel
       </button>
-      <button
+      {/* <button
         onClick={handleExportPDF}
-        className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 transition-colors"
+        className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 transition-colors cursor-pointer"
       >
         <FileText className="h-4 w-4" />
         Exporter PDF
-      </button>
+      </button> */}
     </div>
   );
 }

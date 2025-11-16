@@ -148,7 +148,7 @@ export default function UploadZone({ onDataLoaded }: UploadZoneProps) {
         onDrop={handleDrop}
         className={`relative rounded-2xl border-2 border-dashed transition-all ${
           isDragging
-            ? 'border-teal-500 bg-teal-50'
+            ? 'border-orange-500 bg-orange-50'
             : 'border-slate-300 bg-slate-50'
         } p-12 text-center`}
       >
@@ -162,8 +162,8 @@ export default function UploadZone({ onDataLoaded }: UploadZoneProps) {
         />
 
         <div className="flex justify-center mb-4">
-          <div className="rounded-full bg-teal-100 p-4">
-            <Upload className="h-8 w-8 text-teal-600" />
+          <div className="rounded-full bg-orange-100 p-4">
+            <Upload className="h-8 w-8 text-orange-600" />
           </div>
         </div>
 
@@ -178,7 +178,7 @@ export default function UploadZone({ onDataLoaded }: UploadZoneProps) {
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={isProcessing}
-          className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-6 py-3 font-semibold text-white hover:bg-teal-700 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700 disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isProcessing ? 'Traitement en cours...' : 'Sélectionner un fichier'}
         </button>
